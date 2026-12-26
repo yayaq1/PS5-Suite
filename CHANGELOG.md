@@ -1,5 +1,51 @@
 # Changelog - PS5 Suite
 
+## v8.2.2 (December 2026)
+
+### Fixed
+
+- **Trophy activity outcome** — the event that closes the unlock activity was sent with a damaged property name; it now carries `outcome: completed`.
+- **Custom trophy rules** — events with "Clear" or "Preset" in their name are no longer skipped, text trigger conditions are sent as text, and very long event or property names no longer overwrite neighbouring data.
+- **Trophy refresh after unlock** — the app now stops refreshing as soon as the trophy shows as unlocked (the v8.2.0 change did not take effect).
+- **Unlock result** — a failed unlock is reported as failed, and a warning appears if the trophy still shows as locked.
+
+### Improved
+
+- **Game image mounting** — waits for the virtual disk to appear, remounts images whose device stopped responding, and refuses to mount a file that is still being copied.
+- **Unmount all** — handles up to 512 mounted titles (was 64).
+- **Launch permissions** — adds execute permission to `eboot.bin` and modules on writable UFS mounts.
+- **Firmware support** — payload startup code rebuilt for firmware up to 14.42.
+
+### Web UI
+
+- **Redesigned** — works on phones as well as on the console and PC browsers: game covers, trophy progress bars, clear notifications and dialogs.
+- **Confirmation for destructive actions** — reboot, shutdown, closing apps, unmounting all and deleting now ask first.
+- **Trophies** — correct grades and unlock state (same rules as the desktop app), an unlock button on every locked trophy that checks the game is running, and large libraries no longer fail to load. The non-working Lock buttons are gone.
+- **Fan control** — presets were inverted; they are now Cool 50°C, Balanced 60°C, Quiet 70°C. The chosen temperature is now the one that reaches the console.
+- **Rename** — renaming a file or folder from the web menu works.
+- **Stability** — fixes aimed at a hang that lasted until a console reboot: the web menu now answers read requests directly, kernel memory access is serialized, and a closed connection can no longer terminate the payload.
+- **Files** — long paths and non-English names are no longer cut short before delete or rename.
+- **Protection from other web sites** — a page open elsewhere on your network can no longer send commands to the console.
+- **App list** — title IDs show in full (also fixes the App Manager in the desktop and Android app).
+- **Other fixes** — save mount status, duplicate screenshots, offline indicator, game list limited to 10 on the dashboard.
+
+### Remote access (Suite Link)
+
+- **Link key and encryption** — connecting from outside your home network now needs a 16-character link key besides the code, and everything sent over the internet is encrypted. The app reads the key from the console the first time you connect at home; to set up another device, type `CODE-KKKK-KKKK-KKKK-KKKK` into the Suite Link box.
+- **Update both sides** — apps older than 8.2.2 can no longer connect from outside the home network. At home nothing changes.
+- **Faster connection** — the app no longer waits for rendezvous servers that never answer. A ready tunnel is used at once instead of waiting for a direct address to time out, the relay takes over after 2.5 s when the punched path does not open, and the status line shows how long connecting took.
+- **Remote Play over IPv6** — the app checks that Remote Play answers on a direct address first; if it does not, the stream goes through the punched path or the relay while files stay direct.
+- **Punched path** — the console advertised a wrong public address, and video packets above 1200 bytes were cut short. Both fixed.
+- **Reliability** — the console publishes its address even when its usual port is taken, returns to the rendezvous server sooner, and a new payload now closes the previous copy. If a frozen copy still holds port 9113 or 17382, the server or web menu moves to a free port instead of asking for a reboot.
+- **Reconnecting** — pressing Resolve & Connect again now starts afresh and follows the chosen transport, the Disconnect button also closes the tunnels, and a closed stream can no longer restart itself and keep the console's Remote Play slot. The relay greeting no longer fails at random, and the app opens far fewer connections to the public broker.
+- **Networks that drop large packets** — on the punched path anything over 900 bytes now travels in two parts and is joined at the other end. Such networks (seen on mobile data) made the stream take several seconds longer to start and could stall large folder listings. Needs the new payload and the new app.
+- **New code and key** — one button in Suite Link gives the console the code you type and a brand new link key. The device that presses it saves the new line by itself, even from outside; connections made with the old key are closed a few seconds later. Needs the new payload and the new app.
+- **The whole link line on the TV** — when the payload loads (and after the code or key changes) the PS5 shows `CODE-XXXX-XXXX-XXXX-XXXX`, ready to type into the app. Anyone who can see the screen or its notification history can connect, so share screenshots with care.
+- **Shorter waits when connecting from outside** — the free public server sometimes held back everything meant for the console for half a minute and then delivered it all at once. The console now notices within about 7 seconds and opens a new connection.
+- **Web menu** — answers only devices on the home network.
+
+---
+
 ## v8.2.0 (December 2026)
 
 ### Fixed

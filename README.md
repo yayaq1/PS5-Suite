@@ -1,4 +1,4 @@
-# 🎮 PS5 Suite v8.2.0 — Complete PS5 Management Platform
+# 🎮 PS5 Suite v8.2.2 — Complete PS5 Management Platform
 
 **By Manos**
 
@@ -40,12 +40,26 @@ All-in-one management suite for jailbroken PS5 consoles. One app — on **Window
 | Asset | Platform |
 |---|---|
 | `PS5Suite.exe` | Windows 10/11 64-bit — self-contained, no .NET install needed |
+| `PS5Suite-Windows-ARM64.zip` | Windows on ARM — unzip and run |
 | `PS5Suite-Linux-x64.zip` | Linux 64-bit — unzip, `chmod +x ./PS5Suite` and run |
 | `PS5Suite-Linux-ARM64.zip` | ARM64 Linux (Raspberry Pi, etc.) — same steps |
+| `PS5Suite-Linux-ARM32.zip` | 32-bit ARM Linux — same steps |
 | `PS5Suite-macOS-x64.zip` | Intel Macs — unzip, `chmod +x ./PS5Suite`, `xattr -dr com.apple.quarantine ./PS5Suite` |
 | `PS5Suite-macOS-ARM64.zip` | Apple Silicon (M1/M2/M3/M4) — same steps |
 | `PS5Suite.apk` | **Android** — signed APK, full feature parity with desktop |
 | `ps5_suite_server.elf` | **Required** on-console server component |
+
+### ✨ New in v8.2.2
+
+- **Trophy unlock fixes** — the closing activity event now sends the correct outcome; more custom trophy rules are handled.
+- **Clearer unlock results** — failed or unconfirmed unlocks are reported, and the app stops refreshing once the trophy is unlocked.
+- **Safer game image mounting** — images still being copied are refused and dead mounts are remounted.
+- **Firmware support** — payload startup code rebuilt for firmware up to 14.42.
+- **New web UI** — redesigned for phone and console, asks before destructive actions, fixes trophy grades, fan presets and long file paths, and blocks commands sent by other web sites.
+- **Secure remote access** — connecting from outside your home now needs a link key and is encrypted; it also connects noticeably faster. Update the app and the payload together.
+- **New code and key button** — change both in one step, even from outside; links made with the old key are closed.
+- **The whole link line on your TV** — the PS5 shows `CODE-XXXX-XXXX-XXXX-XXXX` when the payload loads.
+- **Better on difficult networks** — works where large packets are dropped (seen on mobile data), and recovers by itself when the public rendezvous server stalls.
 
 ### ✨ New in v8.2.0
 
@@ -277,7 +291,11 @@ Everything is read **live from the console** — nothing hardcoded; values the c
 
 ### 🌍 CONNECTING OVER THE INTERNET (Suite Link)
 
-Enter your 8-character Suite Link code and the app finds the console from anywhere — no server of your own needed. You can change the code at any time: **"Set on PS5"** writes a new code to `/data/suite_link_code.txt` (re-advertised under new MQTT topics within ~2 s, no reboot) and **"Read from PS5"** fetches the current one. Transports race automatically and the status line shows the winner:
+Enter your 8-character Suite Link code and the app finds the console from anywhere — no server of your own needed. You can change the code at any time: **"Set on PS5"** writes a new code to `/data/suite_link_code.txt` (re-advertised under new MQTT topics within ~2 s, no reboot) and **"Read from PS5"** fetches the current one.
+
+**🔐 Link key (v8.2.2+).** The code only tells the app where to find your console; the **link key** proves you are allowed in, and everything sent over the internet is encrypted with it. **Connect once at home** — the app reads the key from the console and remembers it. To set up a device that has never been on your network, copy the whole `CODE-KKKK-KKKK-KKKK-KKKK` text from the Suite Link box of a device that has. Keep it private: whoever has it controls your console. The PS5 also shows the whole line on screen when the payload loads, so anyone who can see the TV can connect. To replace the code and the key, press **"🔑 New code & key"** in the Suite Link box: the console takes the code in the box and a brand new key, and links made with the old key are closed a few seconds later.
+
+Transports race automatically and the status line shows the winner:
 
 | Transport | When it wins | Needs |
 |---|---|---|
@@ -298,7 +316,7 @@ Enter your 8-character Suite Link code and the app finds the console from anywhe
 
    | Port | Protocol | Used for |
    |---|---|---|
-   | `9113` | TCP + UDP | Suite Link (management, files, trophies, discovery — everything) |
+   | `9113` | TCP | Suite Link (management, files, trophies — everything; needs the link key) |
    | `9295` | TCP + UDP | Remote Play registration/control |
    | `9296`–`9297` | UDP | Remote Play video/audio/input stream |
 
