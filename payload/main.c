@@ -2319,6 +2319,7 @@ static const char* GAME_SCAN_PATHS[] = {
     "/mnt/usb2/games",       // USB drive 2
     "/mnt/usb3/games",       // USB drive 3
     "/mnt/ext0/games",       // M.2 SSD
+    "/mnt/ext1/games",       // M.2 SSD (extended storage slot 1)
     "/data/homebrew",        // Native homebrew apps (homebrew.page catalog)
 };
 #define NUM_GAME_SCAN_PATHS (sizeof(GAME_SCAN_PATHS) / sizeof(GAME_SCAN_PATHS[0]))
@@ -3614,6 +3615,13 @@ static int appdb_register_work(int mode, const char *title_id,
     char jesc[256]; int ji = 0;
     for (const char *p = name; *p && ji < (int)sizeof(jesc) - 3; p++) {
         if (*p == '"' || *p == '\\') jesc[ji++] = '\\';
+        /* The JSON blob is embedded into a single-quoted SQL string
+         * (AppInfoJson '%s'), so apostrophes must be doubled for SQL —
+         * otherwise titles like "Marvel's Midnight Suns" abort the whole
+         * INSERT with a syntax error (register rc=-11, no home-screen
+         * tile). Doubling is invisible to JSON parsers (an apostrophe
+         * needs no JSON escape). */
+        if (*p == '\'') jesc[ji++] = '\'';
         jesc[ji++] = *p;
     }
     jesc[ji] = 0;
